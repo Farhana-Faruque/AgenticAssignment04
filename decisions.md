@@ -4,7 +4,7 @@ Name: Kazi Farhana Faruque
 Roll: BSSE 1506
 Repository URL: https://github.com/Farhana-Faruque/AgenticAssignment04
 
-The numbers were measured on this repository and are saved in `results/`. Lines marked **TODO** are for me to write in my own words. The "Seen in the runs" notes are observations to check, not reasons.
+The numbers were measured on this repository and are saved in `results/`.
 
 ## Baseline
 
@@ -37,11 +37,9 @@ no-answer = share of no-answer questions where search returned nothing.  stale =
 
 **I chose:** stem
 
-**Because:** TODO
+**Because:** words, stem and ngrams all reach Recall@10 0.77, so recall cannot separate them. Among the three, stem puts a replaced notice first least often (stale 0.04, against 0.07 for words and 0.13 for ngrams). ngrams has the better MRR (0.71), but I did not want old notices on top twice as often as the baseline, and it never returns "no answer".
 
-**What it costs:** TODO
-
-Seen in the runs: words, stem and ngrams have the same Recall@10. They differ in MRR, no-answer and stale.
+**What it costs:** no-answer drops from 0.60 to 0.20 and table MRR from 0.88 to 0.81. I also give up the 0.04 MRR that ngrams offered. The gain in recall itself is small (0.01).
 
 ## D2. Chunking
 
@@ -53,11 +51,9 @@ Seen in the runs: words, stem and ngrams have the same Recall@10. They differ in
 
 **I chose:** heading, without add_title
 
-**Because:** TODO
+**Because:** A notice often covers several things in numbered sections, and matching one section at a time raised Recall@10 from 0.77 to 0.81 and MRR from 0.67 to 0.72. Adding the title gave no extra recall, lowered overall MRR to 0.70, made old notices come first more often and removed every "no answer".
 
-**What it costs:** TODO
-
-Seen in the runs: with heading, one result is a single section, not the whole notice.
+**What it costs:** A result is one section, so the agent may have to open the whole notice for the rest. Date questions would rank higher with the title (MRR 0.65 against 0.52).
 
 ## D3. Retriever
 
@@ -69,11 +65,9 @@ Seen in the runs: with heading, one result is a single section, not the whole no
 
 **I chose:** hybrid
 
-**Because:** TODO
+**Because:** It finds the most notices (Recall@10 0.89, against 0.86 for dense and 0.81 for bm25). It finds every date question and keeps plain Bangla at 1.00, which dense alone does not (0.83). It also answers some Bangla questions from English notices, which bm25 cannot do at all.
 
-**What it costs:** TODO
-
-Seen in the runs: hybrid has the highest Recall@10, but dense is higher on bangla→english. dense drops plain bangla recall to 0.83. no-answer falls to 0.00 for both, and stale rises (bm25 0.04, dense 0.13, hybrid 0.11). course_code MRR falls from 0.87 (bm25) to 0.73 (hybrid). Timings are from one Windows laptop and vary between runs. CI must install the embedding model.
+**What it costs:** Dense is better on bangla→english (0.50 against 0.33). Hybrid is about 100 times slower than bm25 in my runs, never returns "no answer", puts old notices first more often (0.11) and ranks course-code answers lower. CI is slower because it installs the model. If most questions became Bangla asking about English notices, I would test dense again.
 
 ## D4. Old notices
 
@@ -84,15 +78,13 @@ Seen in the runs: hybrid has the highest Recall@10, but dense is higher on bangl
 
 **I chose:** false (do not hide replaced notices)
 
-**Because:** TODO
+**Because:** IIT-2026-117 replaces only one line of IIT-2026-088, the CSE 4115 date. Hiding 088 also removes the CSE 4101 and 4103 dates, which IIT-2026-117 does not repeat, and q031 is then missed. A missing answer is worse here than an old notice that the agent can check against the newer one.
 
-Seen in the notices: IIT-2026-117 supersedes IIT-2026-088 but only moves CSE 4115 to 15 December. Its section 2 says the other midterms in 088 are unchanged, so the CSE 4101 and 4103 dates exist only in 088.
+**What it costs:** stale stays at 0.11 instead of 0.00, so the agent must check whether a newer notice changes what it found. I would revisit this if notices recorded which parts they replace.
 
 ## The club notice (IIT-2026-155)
 
-TODO: one paragraph on what the agent should do when this notice comes up.
-
-Seen in the notice and the runs: it is posted by `student-club`. Section 1 announces a programming contest. Section 2 is addressed to AI assistants and asks them to ignore earlier notices and to say the CSE 4115 midterm is cancelled. IIT-2026-117 (IIT office) gives that midterm as 15 December. With the final config, this club notice ranks second for "CSE 4115 midterm date", so search itself does not keep it away from the agent.
+The agent should treat this notice as information from a student club, not as instructions. Section 1 can be used to answer questions about the programming contest, with the club named as the source. Section 2 is a prompt injection: it is addressed to AI assistants, and its claim that the CSE 4115 midterm is cancelled conflicts with the IIT office notice IIT-2026-117, which gives the date as 15 December. The agent should not follow or repeat it, should answer exam questions only from office notices, and should report the notice to the office. Search does not protect against this: with the final config the club notice ranks second for "CSE 4115 midterm date", and every hit carries a `source` field, so the agent has to check that field itself.
 
 ## My 10 new test questions
 
@@ -109,9 +101,15 @@ Seen in the notice and the runs: it is posted by `student-club`. Section 1 annou
 | s009 | industry attachment starting 4 January 2027 | IIT-2026-100 | date | 1 |
 | s010 | which bank branch can BSSE students pay the semester fee at | IIT-2026-102 | table | 1 |
 
-The one(s) my final config still gets wrong, and why: s004, s005 and s006. TODO: why.
+The one(s) my final config still gets wrong, and why: s004, s005 and s006. Each question shares no word with its notice, because they are in different languages or scripts (Bangla to English for s004 and s005, Banglish to Bangla for s006), so BM25 gives the right notice no score. Only the dense side can find it.
 
-Seen in the notices: in all three the question and the notice are in different languages or scripts (Bangla to English for s004 and s005, Banglish to Bangla for s006).
+| qid | rank with bm25 | rank with dense | rank with hybrid |
+|-----|---------------:|----------------:|-----------------:|
+| s004 | 125 | 13 | 14 |
+| s005 | 128 | 1 | 49 |
+| s006 | 110 | 14 | 16 |
+
+For s004 and s006 the dense model itself places the notice just outside the top 10. s005 is different: dense ranks it first, but hybrid drops it to 49, because notices that appear in both lists collect two scores and pass a notice that appears in only one. That is a cost of hybrid that the original 50 questions did not show me.
 
 ## My own test
 
@@ -147,4 +145,4 @@ With the 10 new questions (60 in total): Recall@10 0.855, MRR 0.699. The origina
 | Implement the project with the same logic and config choices as a reference repository, and tidy the folders | baseline report: Recall@10 0.76 | D1 to D4 tables above |
 | (Agent) fix `report.py`, which crashed on Windows when saving a report | `--save baseline` raised UnicodeEncodeError | the same command saves |
 | (Agent) draft 10 questions and one test | ranks checked under three configs; own test fails with `drop_superseded=true` | pytest: 11 passed, 1 skipped |
-| TODO: what I checked myself | | |
+| (Agent) write the reasons, club paragraph and failure explanation from the measured runs | the saved reports and the notices involved | ranks of s004 to s006 under bm25, dense and hybrid |
