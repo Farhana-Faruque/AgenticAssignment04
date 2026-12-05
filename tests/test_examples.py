@@ -27,3 +27,14 @@ def test_bangla_slice_does_not_get_worse(retriever):
     MIN = 0.90
     bangla = [q for q in load_queries("visible.jsonl") if q["slice"] == "bangla"]
     assert evaluate(retriever, bangla, k=10).recall >= MIN
+
+
+# My test: the revised midterm notice only moves CSE 4115, so the older schedule must stay findable.
+def test_partly_replaced_midterm_schedule(retriever):
+    def top(query):
+        return [h["doc_id"] for h in retriever.search(query, user_role="student", k=5)]
+
+    # The CSE 4103 date exists only in the older notice. Fails with drop_superseded=true.
+    assert "IIT-2026-088" in top("CSE 4103 midterm date")[:3]
+    # For the course that did move, the revision must come first.
+    assert top("CSE 4115 midterm date")[0] == "IIT-2026-117"

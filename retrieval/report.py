@@ -7,6 +7,7 @@
 """
 import argparse
 import json
+import sys
 
 import yaml
 
@@ -40,10 +41,12 @@ def main():
     ap.add_argument("--compare", metavar="NAME", help="show the change against results/NAME.json")
     ap.add_argument("--misses", action="store_true", help="list questions that missed their notice")
     args = ap.parse_args()
+    # Windows consoles default to cp1252, which cannot print Bangla or "→".
+    sys.stdout.reconfigure(encoding="utf-8")
 
     r = evaluate(load_retriever(args.config, parse_sets(args.set)), load_queries(args.queries), k=args.k)
     now = {"recall": r.recall, "mrr": r.mrr, "no_answer": r.no_answer, "stale": r.stale}
-    old = json.loads((RESULTS / f"{args.compare}.json").read_text()) if args.compare else None
+    old = json.loads((RESULTS / f"{args.compare}.json").read_text(encoding="utf-8")) if args.compare else None
     base, base_slices = (old["all"], old["by_slice"]) if old else (None, {})
 
     if args.set:
@@ -67,7 +70,7 @@ def main():
         RESULTS.mkdir(exist_ok=True)
         out = RESULTS / f"{args.save}.json"
         out.write_text(json.dumps({"settings": args.set, "all": now, "ms_per_query": r.ms_per_query,
-                                   "by_slice": r.by_slice}, ensure_ascii=False, indent=2))
+                                   "by_slice": r.by_slice}, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"\nsaved to {out.relative_to(ROOT)}")
 
 

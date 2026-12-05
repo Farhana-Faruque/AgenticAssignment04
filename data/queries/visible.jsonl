@@ -48,3 +48,13 @@
 {"qid": "q048", "query": "convocation gown collection", "user_role": "student", "relevant": [], "slice": "no_answer"}
 {"qid": "q049", "query": "CSE 4115 midterm date", "user_role": "student", "relevant": ["IIT-2026-117"], "slice": "stale"}
 {"qid": "q050", "query": "BSSE semester fee amount", "user_role": "student", "relevant": ["IIT-2026-102"], "slice": "stale"}
+{"qid": "s001", "query": "what happens if my report similarity is too high", "user_role": "student", "relevant": ["IIT-2026-118"], "slice": "english"}
+{"qid": "s002", "query": "can I share my network account password with a friend", "user_role": "student", "relevant": ["IIT-2026-084"], "slice": "english"}
+{"qid": "s003", "query": "ফেরার বাস কোথা থেকে কয়টায় ছাড়ে", "user_role": "student", "relevant": ["IIT-2026-103"], "slice": "bangla"}
+{"qid": "s004", "query": "বৃত্তির জন্য সিজিপিএ কত লাগবে", "user_role": "student", "relevant": ["IIT-2026-131"], "slice": "bangla→english"}
+{"qid": "s005", "query": "ইন্টার্নশিপের চূড়ান্ত প্রতিবেদন কবে জমা দিতে হবে", "user_role": "student", "relevant": ["IIT-2026-100"], "slice": "bangla→english"}
+{"qid": "s006", "query": "id card haraye gele ki lagbe", "user_role": "student", "relevant": ["IIT-2026-107"], "slice": "banglish"}
+{"qid": "s007", "query": "registration er somoy kon roshid upload korte hobe", "user_role": "student", "relevant": ["IIT-2026-115"], "slice": "banglish"}
+{"qid": "s008", "query": "CSE 4103 midterm time and room", "user_role": "student", "relevant": ["IIT-2026-088"], "slice": "course_code"}
+{"qid": "s009", "query": "industry attachment starting 4 January 2027", "user_role": "student", "relevant": ["IIT-2026-100"], "slice": "date"}
+{"qid": "s010", "query": "which bank branch can BSSE students pay the semester fee at", "user_role": "student", "relevant": ["IIT-2026-102"], "slice": "table"}
