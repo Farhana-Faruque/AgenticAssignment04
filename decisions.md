@@ -140,9 +140,16 @@ With the 10 new questions (60 in total): Recall@10 0.855, MRR 0.699. The origina
 
 ## Agent log
 
+The agent ran the commands, applied the config choices of a reference repository as I asked, and drafted this record from the measured numbers.
+
 | What I asked the agent for | Test or number I checked first | What I checked after |
 |----------------------------|--------------------------------|----------------------|
-| Implement the project with the same logic and config choices as a reference repository, and tidy the folders | baseline report: Recall@10 0.76 | D1 to D4 tables above |
-| (Agent) fix `report.py`, which crashed on Windows when saving a report | `--save baseline` raised UnicodeEncodeError | the same command saves |
-| (Agent) draft 10 questions and one test | ranks checked under three configs; own test fails with `drop_superseded=true` | pytest: 11 passed, 1 skipped |
-| (Agent) write the reasons, club paragraph and failure explanation from the measured runs | the saved reports and the notices involved | ranks of s004 to s006 under bm25, dense and hybrid |
+| Run the baseline and fix saving the report on Windows | `--save baseline` raised UnicodeEncodeError | Baseline saved: Recall@10 0.76 |
+| Compare tokenizers and set D1 | Baseline report | stem: recall 0.77, stale 0.04 |
+| Compare chunking and set D2 | D1 report | heading: recall 0.81, MRR 0.72 |
+| Compare retrievers and set D3 | bangla→english 0.00 with bm25 | hybrid: recall 0.89, bangla→english 0.33 |
+| Compare drop_superseded and set D4 | `--misses` with false | true loses q031; kept false |
+| Add 10 questions, not copied from the reference set | Labels checked against the notice text | s004, s005 and s006 fail |
+| Add my own test and update the gate | Own test fails with `drop_superseded=true` | pytest: 11 passed, 1 skipped; gate 0.855 |
+| Draft the reasons, club paragraph and failure explanation | Saved reports and the notices involved | s005 is rank 1 with dense, 49 with hybrid |
+| Tidy the folders, commit and push | Local pytest passing | CI green on GitHub |
