@@ -1,7 +1,7 @@
 # Decision record
 
 Name: Kazi Farhana Faruque
-Roll: TODO
+Roll: BSSE 1506
 Repository URL: https://github.com/Farhana-Faruque/AgenticAssignment04
 
 The numbers were measured on this repository and are saved in `results/`. Lines marked **TODO** are for me to write in my own words. The "Seen in the runs" notes are observations to check, not reasons.
